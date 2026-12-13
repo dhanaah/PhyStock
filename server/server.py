@@ -12,7 +12,7 @@ Everything is served on one port (config.json → "port", default 8765):
   /api/v1/events         server-sent events feeding the dashboard
   /api/v1/export.csv     every record of the current stock take
 
-Created by: DT · v1.1.0
+Developed by RYZ Systems
 """
 import argparse
 import re
@@ -36,7 +36,7 @@ from pydantic import BaseModel, Field
 
 import db
 
-SERVER_VERSION = "1.4.3"
+SERVER_VERSION = "1.5.0"
 # When frozen into an .exe (PyInstaller), config/data/log live NEXT TO THE
 # EXE (so they survive upgrades and are easy to find), while bundled
 # resources (static/) are unpacked into a temp dir exposed as sys._MEIPASS.
@@ -515,7 +515,7 @@ def print_count_sheet(warehouse: str = "", bays: str = "", title: str = "Physica
 <div class='meta'><div>Warehouse: <span>{_html.escape(warehouse)}</span></div><div>Date: <span></span></div><div>Counted by: <span></span></div></div>
 <div class='tip'>Write ONE digit per box, right-aligned (e.g. &nbsp;[ ][ ][1][2][0]&nbsp; = 120). Leave bays with no stock blank or write 0. Photograph the whole sheet flat, in good light, with the AIS PhyStock app → Reports → Bay progress → Photo count sheet.</div>
 <table><thead><tr><th>#</th><th>Bay</th><th>Physical count (pallets)</th><th>Remarks</th></tr></thead><tbody>{rows}</tbody></table>
-<div class='foot'><span>AIS PhyStock · Physical count sheet</span><span>Supervisor signature: ____________________</span></div>
+<div class='foot'><span>AIS PhyStock · Physical count sheet · RYZ Systems</span><span>Supervisor signature: ____________________</span></div>
 </body></html>"""
 
 

@@ -1,4 +1,4 @@
-# AIS PhyStock Server (Data Center) — v1.4.3
+# AIS PhyStock Server (Data Center) — v1.5.0
 
 The one PC on the warehouse network that every scanner pushes to. Receives
 each scan the moment it is logged, ACKs it with a receipt number, shows a
@@ -193,6 +193,15 @@ the app, or include it in the setup QR by regenerating it — the dashboard
 QR includes the key automatically if set).
 
 ## Changelog
+
+- **1.5.0** — **new dashboard.** App layout: sidebar (Overview, Records, Bay
+  progress, Devices, Duplicates, Count sheets, Admin) with live counts, top bar
+  with Live / devices-online, KPI tiles, bay progress with All / Pending /
+  Complete, live feed, sortable records grid with status chips, floating
+  windows for Edit targets and Link device, light theme by default with a dark
+  toggle. Single-line table cells with tooltips. Keys: 1–7 pages, F records,
+  S collapse menu, Esc close. No external fonts or scripts (works offline).
+  Server API and data unchanged. Developed by RYZ Systems.
 
 - **1.4.3** — **handwriting reads much better.** The sheet's table is found
   geometrically and every cell is read on its own: the printed template's

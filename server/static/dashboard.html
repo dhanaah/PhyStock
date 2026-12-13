@@ -3,257 +3,330 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AIS PhyStock — Data Center</title><link rel="icon" href="/static/phystock-mark.png">
+<title>PhyStock Data Center</title>
+<link rel="icon" href="/static/phystock-mark.png">
 <style>
-  :root{
-    --bg:#0B0E11;--bgEl:#15191D;--panel:#1A1F24;--panelAlt:#20262C;--border:#3A4550;--borderStrong:#57646F;
-    --accent:#FFC233;--accentSoft:#3D2E10;--success:#3EE08A;--successSoft:#0F2A1C;--danger:#FF4F55;--dangerSoft:#3D1418;
-    --info:#5CB4E0;--text:#FFFFFF;--dim:#B7C0C9;--faint:#7C8792;--onAccent:#14181C;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,Segoe UI,system-ui,sans-serif}
-  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 22px;background:var(--bgEl);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
-  header h1{margin:0;font-size:19px;letter-spacing:.3px;font-weight:700}
-  header h1 small{color:var(--faint);font-weight:500;font-size:12px;margin-left:10px}
-  .pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border:1.5px solid var(--border);border-radius:999px;font-size:12px;color:var(--dim)}
-  .dot{width:9px;height:9px;border-radius:50%;background:var(--faint)}
-  .dot.on{background:var(--success);box-shadow:0 0 8px var(--success)}
-  .dot.off{background:var(--danger)}
-  main{padding:18px 22px;display:grid;gap:18px;grid-template-columns:1fr 340px}
-  @media(max-width:1000px){main{grid-template-columns:1fr}}
-  .col{display:grid;gap:18px;align-content:start}
-  .card{background:var(--panel);border:1.5px solid var(--border);border-radius:14px;padding:16px}
-  .card h2{margin:0 0 12px;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);font-weight:600;display:flex;justify-content:space-between;align-items:center}
-  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-  .tile{background:var(--panelAlt);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px}
-  .tile .v{font-size:28px;font-weight:700;letter-spacing:-.5px;font-family:Oswald,Inter,sans-serif}
-  .tile .l{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--dim);margin-top:2px}
-  .tile.ok .v{color:var(--success)} .tile.bad .v{color:var(--danger)} .tile.acc .v{color:var(--accent)} .tile.info .v{color:var(--info)}
-  .segs{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
-  .seg{background:var(--panelAlt);border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;text-align:center}
-  .seg .v{font-size:20px;font-weight:700}.seg .l{font-size:10.5px;color:var(--dim);letter-spacing:.4px}
-  table{width:100%;border-collapse:collapse;font-size:12.5px}
-  th{font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--faint);text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);font-weight:600}
-  td{padding:7px 8px;border-bottom:1px solid #262D34;vertical-align:top}
-  tr:hover td{background:#1F262D}
-  .mono{font-family:"JetBrains Mono",Consolas,monospace}
-  .badge{display:inline-block;white-space:nowrap;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.4px;border:1px solid}
-  .b-new{color:var(--success);border-color:var(--success);background:var(--successSoft)}
-  .b-dup{color:var(--danger);border-color:var(--danger);background:var(--dangerSoft)}
-  .b-x{color:#FF9500;border-color:#FF9500;background:#3A2410}
-  .b-seg{color:var(--dim);border-color:var(--border);background:var(--panelAlt)}
-  .b-stock{color:var(--info);border-color:var(--info);background:#13293A}
-  input,button,select{font:inherit}
-  input[type=text],input[type=password],input[type=number]{background:var(--panelAlt);border:1.5px solid var(--border);color:var(--text);border-radius:8px;padding:8px 10px;outline:none}
-  input:focus{border-color:var(--accent)}
-  button{background:var(--panelAlt);color:var(--text);border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600;font-size:12.5px}
-  button:hover{border-color:var(--borderStrong)}
-  button.primary{background:var(--accent);color:var(--onAccent);border-color:var(--accent)}
-  button.danger{color:var(--danger);border-color:var(--danger)}
-  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .qr{background:#fff;border-radius:10px;padding:8px;width:100%;max-width:220px;margin:0 auto}
-  .qr svg{width:100%;height:auto;display:block}
-  .url{font-family:"JetBrains Mono",Consolas,monospace;font-size:15px;color:var(--accent);text-align:center;margin:10px 0 4px;word-break:break-all}
-  .hint{color:var(--faint);font-size:11.5px;text-align:center}
-  .progress{height:8px;background:var(--panelAlt);border-radius:4px;overflow:hidden;border:1px solid var(--border)}
-  .progress i{display:block;height:100%;background:var(--accent)}
-  .progress i.done{background:var(--success)}
-  .dev{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #262D34}
-  .dev:last-child{border-bottom:0}
-  .dev .name{font-weight:700}.dev .meta{color:var(--dim);font-size:11.5px}
-  .dev .right{margin-left:auto;text-align:right;font-size:11.5px;color:var(--dim)}
-  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:20}
-  .modal-bg.open{display:flex}
-  .modal{background:var(--bgEl);border:1.5px solid var(--border);border-radius:14px;width:min(620px,94vw);max-height:90vh;display:flex;flex-direction:column;animation:rise .25s cubic-bezier(.2,.8,.2,1) both}
-  .modal h3{margin:0;padding:16px 18px;border-bottom:1px solid var(--border);font-size:15px;display:flex;justify-content:space-between;align-items:center}
-  .modal .mbody{padding:14px 18px;overflow:auto}
-  .modal .mfoot{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
-  .drop{display:block;border:1.5px dashed var(--borderStrong);border-radius:10px;padding:14px;text-align:center;color:var(--dim);font-size:12.5px;cursor:pointer;transition:.15s}
-  .drop:hover,.drop.over{border-color:var(--accent);color:var(--text);background:var(--accentSoft)}
-  .drop input{display:none}
-  .drops{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  @media (max-width:700px){.drops{grid-template-columns:1fr}}
-  .drop.busy{opacity:.55;pointer-events:none}
-  .tgt-table tr.review td{background:color-mix(in srgb,var(--danger) 10%,transparent)}
-  .tgt-table tr.review input{border-color:var(--danger)}
-  .tgt-table td .raw{display:block;font-size:10.5px;color:var(--faint);margin-top:2px}
-  .sheet{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border)}
-  .sheet img{width:72px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--border);background:var(--panel2)}
-  .sheet .ph{width:72px;height:54px;border-radius:6px;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:10px}
-  .sheet .m{font-size:11.5px;color:var(--dim)} .sheet b{font-size:12.5px}
-  .tgt-table td input{width:100%;padding:6px 8px}
-  .tgt-table td{padding:4px 6px}
-  .tgt-table .del{color:var(--danger);background:transparent;border:0;font-size:16px;padding:2px 8px}
-  .note{font-size:11.5px;color:var(--faint);margin-top:8px}
-  .toast{position:fixed;right:18px;bottom:18px;background:var(--panelAlt);border:1.5px solid var(--border);border-left:4px solid var(--success);padding:10px 14px;border-radius:10px;font-size:12.5px;opacity:0;transform:translateY(8px);transition:.25s;z-index:9}
-  .toast.show{opacity:1;transform:none}
-  .scroll{max-height:62vh;overflow:auto}
-  body.focus .scroll{max-height:calc(100vh - 190px)}
-  main.nosb{grid-template-columns:1fr}
-  .card h2 .tog{cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:6px}
-  .card h2 .tog::before{content:"▾";font-size:11px;color:var(--faint);transition:.15s}
-  .card.collapsed h2 .tog::before{transform:rotate(-90deg)}
-  .card.collapsed h2{margin:0}
-  .card .body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1),opacity .22s ease}
-  .card .body>.inner{min-height:0;overflow:hidden}
-  .card.collapsed .body{grid-template-rows:0fr;opacity:0}
-  .card.collapsed .body>.inner{overflow:hidden}
-  .card h2 .tog::before{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
-  /* entrance: cards fade and rise one after another */
-  .card{animation:rise .42s cubic-bezier(.2,.8,.2,1) both}
-  .col>.card:nth-child(1){animation-delay:.04s}.col>.card:nth-child(2){animation-delay:.12s}.col>.card:nth-child(3){animation-delay:.2s}
-  .col.side>.card:nth-child(1){animation-delay:.08s}.col.side>.card:nth-child(2){animation-delay:.16s}.col.side>.card:nth-child(3){animation-delay:.24s}.col.side>.card:nth-child(4){animation-delay:.32s}
-  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-  /* press-squeeze */
-  button{transition:transform .12s ease,border-color .15s ease,background .15s ease}
-  button:active{transform:scale(.96)}
-  .dev{animation:rise .35s cubic-bezier(.2,.8,.2,1) both}
-  main.nosb .col.side{display:none}
-  main{transition:grid-template-columns .28s cubic-bezier(.2,.8,.2,1)}
-  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-  button.ghost{background:transparent}
-  button.on{border-color:var(--accent);color:var(--accent)}
-  .foot{color:var(--faint);font-size:11px;text-align:center;padding:14px}
+/* AIS PhyStock Server dashboard v1.5.0 — Developed by RYZ Systems
+   App shell: sidebar + top bar + pages. No external fonts/scripts (works with no internet). */
+:root{
+  --bg:#F3F5F7; --panel:#FFFFFF; --panel2:#F7F8FA; --border:#E3E7EB; --border2:#CFD5DB;
+  --text:#111827; --dim:#5B6672; --faint:#8B95A1;
+  --accent:#F5A300; --accentInk:#1A1200; --accentSoft:#FFF4D6;
+  --navy:#0F1720; --navy2:#16212C; --navyText:#C9D2DC;
+  --ok:#15A36B; --okSoft:#E3F6EE; --warn:#C97A00; --warnSoft:#FFF1D6; --bad:#D93838; --badSoft:#FCE8E8; --info:#2B7BD6; --infoSoft:#E6F0FB;
+  --radius:12px; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08); --shadow2:0 12px 32px rgba(16,24,40,.18);
+  --font:"Segoe UI",Inter,system-ui,-apple-system,Roboto,Arial,sans-serif; --monof:"Cascadia Mono",Consolas,"JetBrains Mono",ui-monospace,monospace;
+}
+:root[data-theme="dark"]{
+  --bg:#0B0E11; --panel:#15191D; --panel2:#1A1F24; --border:#2A323A; --border2:#3A4550;
+  --text:#F2F5F7; --dim:#B7C0C9; --faint:#7C8792;
+  --accent:#FFC233; --accentInk:#14181C; --accentSoft:#3D2E10;
+  --navy:#07090B; --navy2:#0F1419; --navyText:#B7C0C9;
+  --ok:#3EE08A; --okSoft:#0F2A1C; --warn:#FFB454; --warnSoft:#3D2E10; --bad:#FF4F55; --badSoft:#3D1418; --info:#5CB4E0; --infoSoft:#0F2434;
+  --shadow:0 1px 2px rgba(0,0,0,.4); --shadow2:0 16px 40px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box} html,body{height:100%}
+body{margin:0;font:13px/1.45 var(--font);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+.mono{font-family:var(--monof)}
+button,input,select{font:inherit}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:999px;border:2px solid transparent;background-clip:content-box}::-webkit-scrollbar-thumb:hover{background:var(--faint);background-clip:content-box;border:2px solid transparent}
+/* shell */
+.shell{display:grid;grid-template-columns:232px 1fr;grid-template-rows:56px 1fr;height:100vh;transition:grid-template-columns .25s cubic-bezier(.2,.8,.2,1)}
+.shell.mini{grid-template-columns:64px 1fr}
+.side{grid-row:1/3;background:var(--navy);color:var(--navyText);display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.06);overflow:hidden;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;padding:12px 15px;border-bottom:1px solid rgba(255,255,255,.08);height:56px;cursor:pointer}
+.brand img{width:34px;height:34px;flex:none}
+.brand b{color:#fff;font-size:15px;font-weight:700;display:block;line-height:1.1;white-space:nowrap}.brand b i{font-style:normal;color:#FFC233}
+.brand small{color:#8B95A1;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap}
+.nav{padding:10px;display:flex;flex-direction:column;gap:2px}
+.nav .sec{font-size:10px;letter-spacing:.9px;text-transform:uppercase;color:#6B7785;padding:12px 10px 6px;white-space:nowrap}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:var(--navyText);text-decoration:none;font-weight:500;cursor:pointer;border:1px solid transparent;white-space:nowrap;transition:background .15s,transform .12s}
+.nav a:hover{background:rgba(255,255,255,.05);color:#fff}.nav a:active{transform:scale(.98)}
+.nav a.on{background:rgba(255,194,51,.14);color:#fff;border-color:rgba(255,194,51,.25)}
+.nav a svg{width:17px;height:17px;flex:none;opacity:.9}
+.nav a .cnt{margin-left:auto;font-size:10.5px;background:rgba(255,255,255,.1);padding:1px 7px;border-radius:999px;color:#fff;font-style:normal}
+.nav a .cnt:empty{display:none}
+.nav a.on .cnt{background:#FFC233;color:#14181C}
+.srv{margin:auto 10px 10px;padding:10px 12px;border-radius:10px;background:var(--navy2);border:1px solid rgba(255,255,255,.07);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srv .u{color:#fff;font-family:var(--monof);font-size:11.5px;display:block;margin:2px 0 0;overflow:hidden;text-overflow:ellipsis}
+.side .sfoot{padding:11px 16px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:#6B7785;white-space:nowrap}
+.side .sfoot b{color:var(--navyText);font-weight:600}
+.shell.mini .brand div,.shell.mini .nav a span,.shell.mini .nav .sec,.shell.mini .srv,.shell.mini .sfoot,.shell.mini .nav a .cnt{display:none}
+.shell.mini .nav a{justify-content:center}
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--border);min-width:0}
+.top h1{font-size:15px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1 .st{font-weight:500;color:var(--dim)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--border);background:var(--panel2);color:var(--dim);white-space:nowrap}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.pill.live{color:var(--ok);border-color:transparent;background:var(--okSoft)}.pill.live .dot{background:var(--ok)}
+.pill.down{color:var(--bad);border-color:transparent;background:var(--badSoft)}.pill.down .dot{background:var(--bad)}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;border:1px solid var(--border2);background:var(--panel);color:var(--text);font-weight:600;font-size:12.5px;cursor:pointer;transition:transform .12s,border-color .15s,background .15s;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--faint)}.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accentInk)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--dim)}.btn.ghost:hover{background:var(--panel2);color:var(--text)}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn svg{width:15px;height:15px}
+.icon{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--border2);background:var(--panel);cursor:pointer;color:var(--dim);flex:none}
+.icon:hover{color:var(--text);border-color:var(--faint)}
+/* main */
+.main{overflow:auto;padding:20px 22px 30px}
+.page{display:none}.page.on{display:block;animation:rise .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden;min-width:0}
+.kpi .l{font-size:11px;color:var(--dim);font-weight:600;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v{font-size:26px;font-weight:700;letter-spacing:-.5px;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .v small{font-size:14px;color:var(--faint);font-weight:500}
+.kpi .s{font-size:11px;color:var(--faint);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--accent))}
+.kpi.ok{--c:var(--ok)}.kpi.bad{--c:var(--bad)}.kpi.warn{--c:var(--warn)}.kpi.info{--c:var(--info)}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0}
+.card .hd{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);min-height:50px}
+.card .hd h2{margin:0;font-size:13px;font-weight:700;white-space:nowrap}
+.card .hd .sub{color:var(--faint);font-size:11.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .bd{padding:12px 16px}.card .bd.flush{padding:0;overflow:auto;border-radius:0 0 var(--radius) var(--radius)}
+.help{width:16px;height:16px;border-radius:50%;border:1px solid var(--border2);color:var(--faint);font-size:10px;display:inline-grid;place-items:center;cursor:help;flex:none}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+th{position:sticky;top:0;background:var(--panel2);color:var(--dim);font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;z-index:1;font-weight:700}
+th[data-s]{cursor:pointer;user-select:none}th[data-s]:hover{color:var(--text)}th .ar{font-size:9px;margin-left:3px;color:var(--accent)}
+th.r,td.r{text-align:right;font-variant-numeric:tabular-nums}
+td{padding:8px 12px;border-bottom:1px solid var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--panel2)}
+td.empty{color:var(--faint);text-align:center;padding:26px 12px;max-width:none}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.3px}
+.tag.new{background:var(--okSoft);color:var(--ok)}.tag.dup{background:var(--badSoft);color:var(--bad)}.tag.x{background:var(--warnSoft);color:var(--warn)}.tag.sg{background:var(--infoSoft);color:var(--info)}
+.sub2{color:var(--faint)}
+.bar{height:8px;border-radius:999px;background:var(--border);overflow:hidden;min-width:90px;flex:1}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.bar.done i{background:var(--ok)}
+.prog{display:flex;align-items:center;gap:8px}.prog span{color:var(--faint);font-size:11px;width:34px;text-align:right}
+.toolbar{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--border2);border-radius:9px;padding:6px 10px;background:var(--panel);min-width:260px;color:var(--faint)}
+.search:focus-within,.in:focus,select.sel:focus{border-color:var(--accent);outline:0;box-shadow:0 0 0 3px var(--accentSoft)}
+.search input{border:0;outline:0;background:transparent;color:var(--text);width:100%}
+.in{border:1px solid var(--border2);border-radius:9px;padding:7px 10px;background:var(--panel);color:var(--text);width:100%}
+select.sel{border:1px solid var(--border2);border-radius:9px;padding:7px 10px;background:var(--panel);color:var(--text)}
+.chip{padding:5px 10px;border-radius:999px;border:1px solid var(--border2);font-size:11.5px;font-weight:600;color:var(--dim);cursor:pointer;background:var(--panel);white-space:nowrap;user-select:none}
+.chip.on{background:var(--accentSoft);border-color:var(--accent);color:var(--text)}
+.dev{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);min-width:0}
+.dev:last-child{border:0}
+.dev .d{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 3px var(--okSoft)}
+.dev .d.off{background:var(--faint);box-shadow:none}
+.dev .nm{min-width:0}.dev b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dev small{color:var(--faint);font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev .rt{margin-left:auto;text-align:right;font-size:11px;color:var(--dim);white-space:nowrap}
+.segs{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.seg{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.seg .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}.seg .l{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;white-space:nowrap;min-width:0}
+.feed li:last-child{border:0}.feed time{color:var(--faint);font-size:11px;width:40px;flex:none}
+.feed .w{overflow:hidden;text-overflow:ellipsis;color:var(--faint)}
+.note{font-size:11.5px;color:var(--faint)}
+.pfoot{margin-top:18px;font-size:11px;color:var(--faint);text-align:center}
+.qr{background:#fff;border-radius:12px;padding:10px;width:210px;margin:4px auto 10px;box-shadow:var(--shadow)}.qr svg{width:100%;height:auto;display:block}
+.thumb{width:56px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--border);display:block;background:var(--panel2)}
+.thumb.ph{display:grid;place-items:center;font-size:9px;color:var(--faint);border-style:dashed}
+/* floating windows */
+.ov{position:fixed;inset:0;background:rgba(10,14,20,.45);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:50}
+.ov.on{display:flex}
+.win{width:min(760px,94vw);max-height:88vh;background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow2);display:flex;flex-direction:column;animation:pop .22s cubic-bezier(.2,.8,.2,1)}
+.win.sm{width:min(380px,94vw)}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:none}}
+.win .whd{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border)}
+.win .whd h3{margin:0;font-size:14px;white-space:nowrap}
+.win .wbd{padding:16px 18px;overflow:auto}
+.win .wft{display:flex;gap:8px;align-items:center;padding:12px 18px;border-top:1px solid var(--border);background:var(--panel2);border-radius:0 0 14px 14px}
+.drops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.drop{display:block;border:1.5px dashed var(--border2);border-radius:10px;padding:14px;text-align:center;color:var(--dim);font-size:12px;cursor:pointer;transition:.15s}
+.drop b{color:var(--text)}.drop input{display:none}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accentSoft)}.drop.busy{opacity:.55;pointer-events:none}
+.tgt-table td{max-width:none;overflow:visible;padding:6px 8px}
+.tgt-table tr.review td{background:var(--badSoft)}.tgt-table tr.review .in{border-color:var(--bad)}
+.tgt-table .raw{display:block;font-size:10.5px;color:var(--faint);margin-top:2px}
+.tgt-table .del{border:0;background:transparent;color:var(--bad);cursor:pointer;font-size:14px;padding:4px 8px;border-radius:6px}.tgt-table .del:hover{background:var(--badSoft)}
+.toast{position:fixed;right:20px;bottom:20px;background:#0F1720;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:var(--shadow2);font-size:12.5px;border-left:4px solid var(--ok);opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:60;max-width:60vw}
+.toast.show{opacity:1;transform:none}
+@media (max-width:1250px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:1000px){.grid{grid-template-columns:1fr}.top .hide-sm{display:none}}
 </style>
 </head>
 <body>
-<header>
-  <h1 style="display:flex;align-items:center;gap:10px"><img src="/static/phystock-mark.png" alt="" style="width:30px;height:30px"><span><span style="color:var(--accent)">Phy</span>Stock</span> <small id="stName">Data Center</small></h1>
-  <div class="row">
-    <span class="pill"><span class="dot" id="liveDot"></span><span id="liveTxt">connecting…</span></span>
-    <span class="pill" id="devPill">0 devices online</span>
-    <button class="ghost" id="btnFocus" title="Show only the records table (F)">▤ Records only</button>
-    <button class="ghost" id="btnSide" title="Show / hide the side panel (S)">◫ Panel</button>
-    <a href="/api/v1/export.csv"><button class="primary">⬇ Export CSV</button></a>
-  </div>
-</header>
+<div class="shell" id="shell">
+  <aside class="side">
+    <div class="brand" id="brand" title="Collapse / expand the menu (S)"><img src="/static/phystock-mark.png" alt=""><div><b><i>Phy</i>Stock</b><small>Data Center</small></div></div>
+    <nav class="nav" id="nav">
+      <div class="sec">Stock take</div>
+      <a data-p="overview" title="Live totals, bay progress, devices (1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></a>
+      <a data-p="records" title="Every received scan, searchable (2 or F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Records</span><em class="cnt" id="nRec"></em></a>
+      <a data-p="bays" title="Expected vs scanned per bay (3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-7h6v7"/></svg><span>Bay progress</span></a>
+      <a data-p="devices" title="Scanners linked to this data center (4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Devices</span><em class="cnt" id="nDev"></em></a>
+      <div class="sec">Control</div>
+      <a data-p="dups" title="Scans refused as duplicates (5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Duplicates</span><em class="cnt" id="nDup"></em></a>
+      <a data-p="sheets" title="Count-sheet photos and what was read (6)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/></svg><span>Count sheets</span><em class="cnt" id="nSheet"></em></a>
+      <a data-p="admin" title="Stock takes and PIN-protected actions (7)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Admin</span></a>
+    </nav>
+    <div class="srv" title="Scanners link to this address — or scan the QR under Devices">Server address<span class="u" id="url">…</span></div>
+    <div class="sfoot"><b>AIS PhyStock Server</b> v<span id="ver"></span><br>Developed by RYZ Systems</div>
+  </aside>
 
-<main id="main">
-  <div class="col">
-    <div class="card" data-card="totals">
-      <h2><span class="tog">Live totals</span> <span id="updatedAt"></span></h2><div class="body"><div class="inner">
-      <div class="tiles">
-        <div class="tile"><div class="v" id="tTotal">0</div><div class="l">Received</div></div>
-        <div class="tile ok"><div class="v" id="tUnique">0</div><div class="l">Unique LPNs</div></div>
-        <div class="tile bad"><div class="v" id="tDupA">0</div><div class="l">Duplicates refused</div></div>
-        <div class="tile acc"><div class="v" id="tXDup">0</div><div class="l">Flagged after sync</div></div>
+  <header class="top">
+    <h1><span id="pgTitle">Overview</span> <span class="st">· <span id="stName">Data Center</span></span></h1>
+    <span class="pill" id="livePill" title="Live feed from the server (updates as scans arrive)"><span class="dot"></span><span id="liveTxt">connecting…</span></span>
+    <span class="pill hide-sm" id="devPill" title="Devices that sent a heartbeat in the last 45 s">0 devices online</span>
+    <span class="spacer"></span>
+    <span class="note hide-sm" title="Last refresh">Updated <span id="updatedAt">—</span></span>
+    <button class="btn" data-act="targets" title="Expected physical count per bay — type, upload CSV or read a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Edit targets</button>
+    <a class="btn primary" href="/api/v1/export.csv" title="CSV of every record of this stock take, Excel-ready"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg>Export CSV</a>
+    <button class="icon" id="theme" title="Light / dark theme"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </header>
+
+  <main class="main">
+    <section class="page" id="p-overview">
+      <div class="kpis">
+        <div class="kpi" title="Scans received from all devices in this stock take"><div class="l">Received</div><div class="v" id="tTotal">0</div><div class="s">scans this stock take</div></div>
+        <div class="kpi ok" title="Distinct pallets (LPN) counted"><div class="l">Unique LPNs</div><div class="v" id="tUnique">0</div><div class="s">counted once</div></div>
+        <div class="kpi bad" title="Scans refused on the device because the pallet was already counted"><div class="l">Duplicates refused</div><div class="v" id="tDupA">0</div><div class="s">on device, at scan time</div></div>
+        <div class="kpi warn" title="Scans still on devices, not yet pushed to this server"><div class="l">Pending on devices</div><div class="v" id="tPend">0</div><div class="s" id="tPendS">all devices in sync</div></div>
+        <div class="kpi info" title="Bays whose scanned count reached the target"><div class="l">Bays complete</div><div class="v" id="tBays">0</div><div class="s" id="tBaysS">no targets set</div></div>
+        <div class="kpi" title="Duplicates found only after sync (older app versions / offline scans)"><div class="l">Flagged after sync</div><div class="v" id="tXDup">0</div><div class="s">check in Records</div></div>
       </div>
-      <div style="height:12px"></div>
-      <div class="segs" id="segs"></div>
-    </div></div></div>
-
-    <div class="card" data-card="bays">
-      <h2><span class="tog">Bay progress</span>
-        <span class="row"><button id="btnTargets">Edit targets</button></span>
-      </h2><div class="body"><div class="inner">
-      <div id="bays"></div>
-    </div></div></div>
-
-    <div class="card" data-card="records">
-      <h2><span class="tog">Records</span>
-        <span class="row">
-          <input type="text" id="q" placeholder="Search LPN / pallet / part / user…" style="width:260px">
-          <select id="fDev"><option value="">All devices</option></select>
-          <select id="fBay"><option value="">All bays</option></select>
-          <span id="recCount" style="color:var(--faint);font-weight:500"></span>
-        </span>
-      </h2><div class="body"><div class="inner">
-      <div class="scroll">
-        <table>
-          <thead><tr><th>#</th><th>Received</th><th>LPN</th><th>Part / Model</th><th>Qty</th><th>Seg</th><th>Bay</th><th>Device · User</th><th>Status</th></tr></thead>
-          <tbody id="rows"></tbody>
-        </table>
+      <div class="grid">
+        <div class="stack">
+          <div class="card">
+            <div class="hd"><h2>Bay progress</h2><span class="sub">scanned vs expected</span><span class="help" title="Target = expected pallets per bay (Edit targets). Pending = target − scanned.">?</span><span class="spacer"></span>
+              <span class="chip on" data-bf="all">All</span><span class="chip" data-bf="pending">Pending</span><span class="chip" data-bf="done">Complete</span></div>
+            <div class="bd flush" style="max-height:344px"><table><thead><tr><th>Bay</th><th class="r">Scanned</th><th class="r">Target</th><th class="r">Pending</th><th style="width:38%">Progress</th></tr></thead><tbody id="bays"></tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="hd"><h2>By segment</h2><span class="sub">read from the pallet label</span></div>
+            <div class="bd"><div class="segs" id="segs"></div></div>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="card">
+            <div class="hd"><h2>Devices</h2><span class="sub" id="devCount"></span><span class="spacer"></span><button class="btn ghost" data-act="link" title="Show the QR a scanner scans to link to this server">Link device ▸</button></div>
+            <div class="bd" id="devices"></div>
+          </div>
+          <div class="card">
+            <div class="hd"><h2>Live feed</h2><span class="sub">latest scans</span></div>
+            <div class="bd"><ul class="feed" id="feed"></ul></div>
+          </div>
+        </div>
       </div>
-    </div></div></div>
-  </div>
+    </section>
 
-  <div class="col side">
-    <div class="card" data-card="connect">
-      <h2><span class="tog">Connect a scanner</span></h2><div class="body"><div class="inner">
-      <div class="qr" id="qr"></div>
-      <div class="url" id="url">…</div>
-      <div class="hint">On the device: Scan screen → scan this QR (camera or trigger). Or type the address under Reports → Data center.</div>
-    </div></div></div>
-
-    <div class="card" data-card="devices">
-      <h2><span class="tog">Devices</span> <span id="devCount" style="color:var(--faint);font-weight:500"></span></h2><div class="body"><div class="inner">
-      <div id="devices"></div>
-    </div></div></div>
-
-    <div class="card" data-card="dups">
-      <h2><span class="tog">Duplicates refused</span> <span id="dupCount" style="color:var(--faint);font-weight:500"></span></h2>
-      <div class="body"><div class="inner">
-        <div class="hint" style="text-align:left;margin-bottom:8px">Scans refused on the device at scan time — same pallet already counted (on that device, or on another one). Not counted anywhere; listed here for audit.</div>
-        <div class="scroll" style="max-height:34vh"><table><thead><tr><th>When</th><th>LPN · device</th><th>Already by</th></tr></thead><tbody id="dupRows"></tbody></table></div>
-      </div></div>
-    </div>
-
-    <div class="card" data-card="sheets">
-      <h2><span class="tog">Count sheets (photos)</span> <span id="sheetCount" style="color:var(--faint);font-weight:500"></span></h2>
-      <div class="body"><div class="inner">
-        <div class="hint" style="text-align:left;margin-bottom:6px">Count-sheet photos read by OCR (from the HHT or this page). Kept for audit — click a photo to open it. "Applied" means the reviewed rows became bay targets.</div>
-        <div class="scroll" style="max-height:34vh" id="sheets"></div>
-      </div></div>
-    </div>
-
-    <div class="card" data-card="admin">
-      <h2><span class="tog">Admin</span></h2><div class="body"><div class="inner">
-      <div class="row" style="margin-bottom:8px">
-        <input type="password" id="pin" placeholder="Admin PIN" style="width:120px">
-        <input type="text" id="stNew" placeholder="New stock take name" style="flex:1">
+    <section class="page" id="p-records">
+      <div class="card">
+        <div class="toolbar">
+          <label class="search"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search LPN, pallet, part, model, user…"></label>
+          <select class="sel" id="fDev" title="Filter by device"><option value="">All devices</option></select>
+          <select class="sel" id="fBay" title="Filter by bay"><option value="">All bays</option></select>
+          <span class="chip on" data-sf="all">All</span><span class="chip" data-sf="new" title="Counted normally">NEW</span><span class="chip" data-sf="stock" title="Label says LPN stock">LPN stock</span><span class="chip" data-sf="flag" title="Duplicates flagged after sync">Flagged</span>
+          <span class="spacer"></span><span class="note" id="recCount"></span>
+        </div>
+        <div class="bd flush" style="max-height:calc(100vh - 190px)">
+          <table><thead><tr><th class="r" data-s="receipt">#</th><th data-s="received_at">Received</th><th data-s="lpn">LPN</th><th data-s="part_number">Part · Model</th><th class="r" data-s="quantity">Qty</th><th data-s="segment">Seg</th><th data-s="bay">Bay</th><th data-s="device_name">Device · User</th><th>Status</th><th>Remarks</th></tr></thead><tbody id="rows"></tbody></table>
+        </div>
       </div>
-      <div class="row">
-        <button class="danger" id="btnNewSt">Start new stock take</button>
+    </section>
+
+    <section class="page" id="p-bays">
+      <div class="card"><div class="hd"><h2>Bay progress</h2><span class="sub" id="bays2Sub"></span><span class="spacer"></span><button class="btn" data-act="targets">Edit targets</button><a class="btn" id="btnPrint" target="_blank" title="Printable count sheet with one box per digit — reads best when photographed">Print count sheet</a></div>
+      <div class="bd flush" style="max-height:calc(100vh - 170px)"><table><thead><tr><th>Bay</th><th class="r">Scanned</th><th class="r">Target</th><th class="r">Pending</th><th style="width:38%">Progress</th><th>Last scan</th></tr></thead><tbody id="bays2"></tbody></table></div></div>
+    </section>
+
+    <section class="page" id="p-devices">
+      <div class="grid">
+        <div class="card"><div class="hd"><h2>Linked scanners</h2><span class="sub">heartbeat every 15 s</span></div>
+          <div class="bd flush"><table><thead><tr><th>Device</th><th>User</th><th>Warehouse · Bay</th><th>App</th><th>IP</th><th class="r">Received</th><th class="r">Pending</th><th class="r">Dup refused</th><th>Last seen</th></tr></thead><tbody id="devRows"></tbody></table></div></div>
+        <div class="card"><div class="hd"><h2>Link a scanner</h2><span class="sub">scan from the app</span></div>
+          <div class="bd" style="text-align:center"><div class="qr" id="qr"></div><div class="mono" style="font-weight:700;color:var(--warn)" id="url2">…</div>
+          <p class="note">On the device: Scan screen → scan this QR (camera or trigger), or type the address under Reports → Data center.</p></div></div>
       </div>
-      <div class="hint" style="text-align:left;margin-top:8px">Starting a new stock take archives the current one (nothing is deleted; use the stock take selector in the export URL <span class="mono">?stocktake_id=</span> to re-export old ones). Device "Clear all" never touches this server.</div>
-      <div id="stList" style="margin-top:10px;font-size:11.5px;color:var(--dim)"></div>
-    </div></div></div>
-  </div>
-</main>
-<div class="foot">AIS PhyStock Server v<span id="ver"></span> · Created by: DT</div>
-<div class="modal-bg" id="tgtModal">
-  <div class="modal">
-    <h3>Bay targets (physical count per bay) <button class="ghost" id="tgtClose" title="Close">✕</button></h3>
-    <div class="mbody">
-      <div class="drops">
-      <label class="drop" id="tgtDrop">
-        <input type="file" id="tgtFile" accept=".csv,.txt,text/csv">
-        <b>Upload CSV</b> — click to choose, or drop the file here<br>
-        <span class="note">Format: <span class="mono">Bay,Target</span> — one bay per line, e.g. <span class="mono">A01,120</span>. Header row optional.</span>
-      </label>
-      <label class="drop" id="tgtPhoto">
-        <input type="file" id="tgtPhotoFile" accept="image/*">
-        <b>📷 From photo</b> — photo or scan of the count sheet<br>
-        <span class="note" id="tgtPhotoNote">The sheet is read into the table below; rows in <span style="color:var(--danger)">red</span> need a check before saving. HHT users can do the same from Reports → Bay progress.</span>
-      </label>
+    </section>
+
+    <section class="page" id="p-dups">
+      <div class="card"><div class="hd"><h2>Duplicates refused</h2><span class="sub">same pallet already counted — refused on the device, not counted anywhere, kept for audit</span></div>
+      <div class="bd flush" style="max-height:calc(100vh - 170px)"><table><thead><tr><th>When</th><th>LPN</th><th>Device</th><th>User</th><th>Bay</th><th>Already counted by</th></tr></thead><tbody id="dupRows"></tbody></table></div></div>
+    </section>
+
+    <section class="page" id="p-sheets">
+      <div class="card"><div class="hd"><h2>Count sheets</h2><span class="sub">photos read by OCR (HHT or Edit targets → From photo) · click a photo to open it</span></div>
+      <div class="bd flush" style="max-height:calc(100vh - 170px)"><table><thead><tr><th>Photo</th><th>From</th><th>User</th><th>Received</th><th class="r">Rows</th><th>Reader</th><th>Needed review</th><th>Applied</th></tr></thead><tbody id="sheets"></tbody></table></div></div>
+    </section>
+
+    <section class="page" id="p-admin">
+      <div class="grid">
+        <div class="card"><div class="hd"><h2>Stock takes</h2><span class="sub">current and archived — nothing is ever deleted</span></div>
+          <div class="bd flush"><table><thead><tr><th class="r">#</th><th>Name</th><th>Started</th><th>Ended</th><th>Export</th></tr></thead><tbody id="stList"></tbody></table></div></div>
+        <div class="card"><div class="hd"><h2>Start a new stock take</h2><span class="sub">admin PIN required</span></div>
+          <div class="bd" style="display:flex;flex-direction:column;gap:10px">
+            <input class="in" id="stNew" placeholder="Name, e.g. FG Warehouse · Jan 2027" title="Shown in the top bar and on exports">
+            <input class="in" id="pin" type="password" placeholder="Admin PIN" style="max-width:160px">
+            <button class="btn danger" id="btnNewSt" style="align-self:flex-start">Start new stock take</button>
+            <p class="note" style="margin:0">Archives the current stock take and starts an empty one. Old ones stay exportable from the list. Device "Clear all" never touches this server.</p>
+          </div></div>
       </div>
-      <div class="row" style="margin:10px 0 6px;justify-content:space-between">
-        <span class="note" id="tgtInfo">Edit the table directly, or upload a CSV to fill it.</span>
-        <span class="row"><button class="ghost" id="tgtPrint" title="Open a printable count sheet for the bays in the table">🖨 Print sheet</button><button class="ghost" id="tgtTemplate" title="Download a CSV template">⬇ Template</button><button class="ghost" id="tgtAdd">+ Add bay</button></span>
-      </div>
-      <table class="tgt-table"><thead><tr><th style="width:40%">Bay</th><th>Target (pallets)</th><th style="width:40px"></th></tr></thead><tbody id="tgtRows"></tbody></table>
-      <div class="note">Bays with an empty target are removed. Saving <b>replaces</b> the full list on the server; every linked device picks it up on its next heartbeat (≤15 s).</div>
-    </div>
-    <div class="mfoot">
-      <input type="password" id="tgtPin" placeholder="Admin PIN" style="width:120px">
-      <span style="flex:1"></span>
-      <button id="tgtCancel">Cancel</button>
-      <button class="primary" id="tgtSave">Save targets</button>
-    </div>
-  </div>
+    </section>
+    <div class="pfoot">AIS PhyStock Server v<span id="ver2"></span> · Developed by RYZ Systems</div>
+  </main>
 </div>
+
+<!-- Bay targets window -->
+<div class="ov" id="tgtModal"><div class="win">
+  <div class="whd"><h3>Bay targets</h3><span class="note">expected physical count per bay</span><span class="spacer"></span><button class="icon" id="tgtClose" title="Close (Esc)">✕</button></div>
+  <div class="wbd">
+    <div class="drops">
+      <label class="drop" id="tgtDrop"><input type="file" id="tgtFile" accept=".csv,.txt,text/csv"><b>Upload CSV</b> — click or drop the file<br><span class="note">Format: <span class="mono">Bay,Target</span> — one bay per line, e.g. <span class="mono">A01,120</span>. Header optional.</span></label>
+      <label class="drop" id="tgtPhoto"><input type="file" id="tgtPhotoFile" accept="image/*"><b>📷 From photo</b> — photo or scan of the count sheet<br><span class="note" id="tgtPhotoNote">Read into the table below; rows in <span style="color:var(--bad)">red</span> need a check before saving.</span></label>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px;gap:8px"><span class="note" id="tgtInfo">Edit the table directly, or upload a CSV to fill it.</span>
+      <span style="white-space:nowrap"><button class="btn ghost" id="tgtPrint" title="Printable count sheet for the bays in the table">🖨 Print sheet</button><button class="btn ghost" id="tgtTemplate" title="Download a CSV template">⬇ Template</button><button class="btn ghost" id="tgtAdd">+ Add bay</button></span></div>
+    <table class="tgt-table"><thead><tr><th style="width:42%">Bay</th><th>Target (pallets)</th><th style="width:44px"></th></tr></thead><tbody id="tgtRows"></tbody></table>
+    <p class="note">Bays with an empty target are removed. Saving <b>replaces</b> the full list on the server; every linked device picks it up within 15 s.</p>
+  </div>
+  <div class="wft"><input class="in" type="password" id="tgtPin" placeholder="Admin PIN" style="max-width:150px"><span class="spacer"></span><button class="btn" id="tgtCancel">Cancel</button><button class="btn primary" id="tgtSave">Save targets</button></div>
+</div></div>
+
+<!-- Link device window -->
+<div class="ov" id="linkModal"><div class="win sm">
+  <div class="whd"><h3>Link a scanner</h3><span class="spacer"></span><button class="icon" id="linkClose" title="Close (Esc)">✕</button></div>
+  <div class="wbd" style="text-align:center"><div class="qr" id="qr2"></div><div class="mono" style="font-weight:700;color:var(--warn)" id="url3">…</div>
+    <p class="note">On the device: Scan screen → scan this QR (camera or trigger), or type the address under Reports → Data center.</p></div>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
-const $=s=>document.querySelector(s);
-let scans=[], devices=[], stats=null, targets={}, dups=[], sheets=[];
-const toast=(m,bad)=>{const t=$('#toast');t.textContent=m;t.style.borderLeftColor=bad?'var(--danger)':'var(--success)';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let scans=[], devices=[], stats=null, targets={}, dups=[], sheets=[], stakes=null;
+const ui={page:'overview',mini:false,theme:'light',bf:'all',sf:'all',sort:'receipt',dir:-1};
+try{Object.assign(ui,JSON.parse(localStorage.getItem('phystock.ui')||'{}'))}catch(e){}
+const saveUi=()=>{try{localStorage.setItem('phystock.ui',JSON.stringify(ui))}catch(e){}};
+let tt=null;
+const toast=(m,bad)=>{const t=$('#toast');t.textContent=m;t.style.borderLeftColor=bad?'var(--bad)':'var(--ok)';t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3000)};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('en-IN');
+const dt=s=>esc((s||'').slice(5,16).replace('T',' '));
 const combined=r=>r.pallet_no&&r.lpn?`${r.pallet_no}${r.delimiter||'.'}${r.lpn}`:(r.lpn||'—');
+const TITLES={overview:'Overview',records:'Records',bays:'Bay progress',devices:'Devices',dups:'Duplicates refused',sheets:'Count sheets',admin:'Admin'};
+function go(p){ if(!TITLES[p])p='overview'; ui.page=p; saveUi();
+  $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p)); $$('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+p)); $('#pgTitle').textContent=TITLES[p]; }
+$$('#nav a').forEach(a=>a.onclick=()=>go(a.dataset.p));
+function applyShell(){ $('#shell').classList.toggle('mini',!!ui.mini); document.documentElement.dataset.theme=ui.theme; }
+$('#brand').onclick=()=>{ui.mini=!ui.mini;saveUi();applyShell()};
+$('#theme').onclick=()=>{ui.theme=ui.theme==='dark'?'light':'dark';saveUi();applyShell()};
+document.addEventListener('keydown',e=>{ if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;
+  const k=e.key.toLowerCase(); if(k==='f')go('records'); else if(k==='s')$('#brand').click(); else if(/^[1-7]$/.test(k))go(Object.keys(TITLES)[+k-1]); });
 
 async function loadInfo(){
   const i=await (await fetch('/api/v1/server-info')).json();
-  $('#qr').innerHTML=i.qrSvg; $('#url').textContent=i.url; $('#ver').textContent=i.version;
+  $('#qr').innerHTML=i.qrSvg; $('#qr2').innerHTML=i.qrSvg; ['#url','#url2','#url3'].forEach(s=>$(s).textContent=i.url); $('#ver').textContent=i.version; $('#ver2').textContent=i.version;
   document.title=`${i.serverName} — AIS PhyStock`;
 }
 async function loadAll(){
@@ -262,64 +335,90 @@ async function loadAll(){
     fetch('/api/v1/devices').then(r=>r.json()),
     fetch('/api/v1/scans?limit=3000').then(r=>r.json()),
     fetch('/api/v1/stocktakes').then(r=>r.json()),
-    fetch('/api/v1/dup-attempts?limit=100').then(r=>r.json()),
-    fetch('/api/v1/count-sheets?limit=30').then(r=>r.json()).catch(()=>({sheets:[]})),
+    fetch('/api/v1/dup-attempts?limit=200').then(r=>r.json()),
+    fetch('/api/v1/count-sheets?limit=50').then(r=>r.json()).catch(()=>({sheets:[]})),
   ]);
-  stats=s; devices=d.devices; scans=sc.scans; dups=du.dupAttempts||[]; sheets=sh.sheets||[];
+  stats=s; devices=d.devices; scans=sc.scans; dups=du.dupAttempts||[]; sheets=sh.sheets||[]; stakes=st;
   $('#stName').textContent=st.current?st.current.name:'Data Center';
-  $('#stList').innerHTML=st.stocktakes.slice(0,5).map(x=>`<div>#${x.id} ${esc(x.name)} · ${x.started_at.slice(0,16).replace('T',' ')}${x.ended_at?' → '+x.ended_at.slice(0,16).replace('T',' '):' (current)'} · <a style="color:var(--info)" href="/api/v1/export.csv?stocktake_id=${x.id}">csv</a></div>`).join('');
-  renderStats(); renderDevices(); renderRows(); renderBays(); renderDups(); renderSheets();
+  renderStats(); renderDevices(); renderRows(); renderBays(); renderDups(); renderSheets(); renderStakes(); renderFeed();
   $('#updatedAt').textContent=new Date().toLocaleTimeString();
 }
 function renderStats(){
-  $('#tTotal').textContent=stats.total; $('#tUnique').textContent=stats.uniqueLpns;
-  $('#tDupA').textContent=stats.duplicateAttempts||0; $('#tXDup').textContent=(stats.crossDeviceDuplicates||0)+(stats.duplicates||0);
-  const names={OEM:'OEM',OES:'OES',AFM:'AFM',EXP:'EXP',TM:'TM (Raw Mat.)',UNSPEC:'No data',UNKNOWN:'Unknown'};
-  $('#segs').innerHTML=Object.entries(stats.bySegment).map(([k,v])=>`<div class="seg"><div class="v">${v}</div><div class="l">${names[k]||k}</div></div>`).join('');
+  $('#tTotal').textContent=fmt(stats.total); $('#tUnique').textContent=fmt(stats.uniqueLpns);
+  $('#tDupA').textContent=fmt(stats.duplicateAttempts||0); $('#tXDup').textContent=fmt((stats.crossDeviceDuplicates||0)+(stats.duplicates||0));
+  $('#nRec').textContent=stats.total?fmt(stats.total):''; $('#nDup').textContent=stats.duplicateAttempts?fmt(stats.duplicateAttempts):'';
+  const names={OEM:'OEM',OES:'OES',AFM:'AFM',EXP:'EXP',TM:'TM · Raw mat.',UNSPEC:'No data',UNKNOWN:'Unknown'};
+  const e=Object.entries(stats.bySegment||{}).filter(([k,v])=>v>0||['OEM','OES','AFM','EXP'].includes(k));
+  $('#segs').innerHTML=e.length?e.map(([k,v])=>`<div class="seg"><div class="v">${fmt(v)}</div><div class="l">${names[k]||esc(k)}</div></div>`).join(''):'<span class="note">No scans yet.</span>';
+}
+function bayRow(b,last){
+  const pct=b.target?Math.min(100,Math.round(b.scanned/b.target*100)):0, done=b.target!==null&&b.pending===0;
+  return `<tr><td class="mono"><b>${esc(b.bay)}</b></td><td class="r">${fmt(b.scanned)}</td><td class="r">${b.target===null?'—':fmt(b.target)}</td><td class="r" style="font-weight:600;color:${b.pending>0?'var(--warn)':'var(--ok)'}">${b.target===null?'—':(b.pending>0?fmt(b.pending):'✓')}</td><td>${b.target?`<div class="prog"><div class="bar ${done?'done':''}"><i style="width:${pct}%"></i></div><span>${pct}%</span></div>`:'<span class="note">no target</span>'}</td>${last!==undefined?`<td class="sub2">${last||'—'}</td>`:''}</tr>`;
 }
 function renderBays(){
-  const p=stats.bayProgress;
-  if(!p.length){$('#bays').innerHTML='<div class="hint" style="text-align:left">No scans or targets yet.</div>';return}
-  $('#bays').innerHTML=`<table><thead><tr><th>Bay</th><th>Scanned</th><th>Target</th><th>Pending</th><th style="width:40%">Progress</th></tr></thead><tbody>`+
-    p.map(b=>{const pct=b.target?Math.min(100,Math.round(b.scanned/b.target*100)):0;const done=b.target!==null&&b.pending===0;
-      return `<tr><td class="mono"><b>${esc(b.bay)}</b></td><td>${b.scanned}</td><td>${b.target??'—'}</td><td style="color:${b.pending>0?'var(--accent)':'var(--success)'}">${b.pending??'—'}</td><td>${b.target?`<div class="progress"><i class="${done?'done':''}" style="width:${pct}%"></i></div>`:''}</td></tr>`}).join('')+`</tbody></table>`;
+  const p=stats.bayProgress||[], withT=p.filter(b=>b.target!==null), done=withT.filter(b=>b.pending===0).length;
+  $('#tBays').innerHTML=withT.length?`${done} <small>/ ${withT.length}</small>`:'—'; $('#tBaysS').textContent=withT.length?'target reached':'no targets set';
+  const f=ui.bf, list=p.filter(b=>f==='all'||(f==='pending'&&b.target!==null&&b.pending>0)||(f==='done'&&b.target!==null&&b.pending===0));
+  $('#bays').innerHTML=list.length?list.map(b=>bayRow(b)).join(''):`<tr><td colspan="5" class="empty">${p.length?'No bays in this filter.':'No scans or targets yet — use Edit targets to set the expected count per bay.'}</td></tr>`;
+  const last={}; scans.forEach(s=>{if(s.bay&&(!last[s.bay]||s.received_at>last[s.bay]))last[s.bay]=s.received_at});
+  $('#bays2').innerHTML=p.length?p.map(b=>bayRow(b,last[b.bay]?dt(last[b.bay]):'')).join(''):'<tr><td colspan="6" class="empty">No scans or targets yet.</td></tr>';
+  $('#bays2Sub').textContent=`${p.length} bay${p.length===1?'':'s'}${withT.length?` · ${done} of ${withT.length} complete`:''}`;
+  $('#btnPrint').href='/print/count-sheet?bays='+encodeURIComponent(p.map(b=>b.bay).join(','));
+  $$('[data-bf]').forEach(c=>c.classList.toggle('on',c.dataset.bf===ui.bf));
 }
+$$('[data-bf]').forEach(c=>c.onclick=()=>{ui.bf=c.dataset.bf;saveUi();renderBays()});
+function fmtAgo(s){if(s<60)return s+'s ago';if(s<3600)return Math.round(s/60)+'m ago';return Math.round(s/3600)+'h ago'}
 function renderDevices(){
-  const on=devices.filter(d=>d.online).length;
-  $('#devPill').textContent=`${on} device${on===1?'':'s'} online`;
-  $('#devCount').textContent=`${on}/${devices.length} online`;
-  $('#devices').innerHTML=devices.length?devices.map(d=>`<div class="dev"><span class="dot ${d.online?'on':'off'}"></span>
-    <div><div class="name">${esc(d.device_name||d.device_id.slice(0,8))}</div><div class="meta">${esc(d.user||'—')} · ${esc(d.warehouse||'')} ${esc(d.bay||'')} · v${esc(d.app_version||'?')} · ${esc(d.ip||'')}</div></div>
-    <div class="right">${d.received} received${d.dupRejected?` · <span style="color:var(--danger)">${d.dupRejected} dup refused</span>`:''}<br>${d.pending>0?`<span style="color:var(--accent)">${d.pending} pending on device</span>`:'in sync'}<br>${d.online?'live':'last seen '+fmtAgo(d.secondsSinceSeen)}</div></div>`).join('')
-    :'<div class="hint" style="text-align:left">No device has connected yet. Scan the QR above from the app.</div>';
+  const on=devices.filter(d=>d.online).length, pend=devices.reduce((a,d)=>a+(d.pending||0),0);
+  $('#devPill').textContent=`${on} of ${devices.length} device${devices.length===1?'':'s'} online`; $('#devCount').textContent=`${on} / ${devices.length} online`; $('#nDev').textContent=devices.length||'';
+  $('#tPend').textContent=fmt(pend); $('#tPendS').textContent=pend?'not yet pushed':'all devices in sync';
+  const nm=d=>esc(d.device_name||d.device_id.slice(0,8));
+  $('#devices').innerHTML=devices.length?devices.map(d=>`<div class="dev" title="${nm(d)} · ${esc(d.ip||'')}"><span class="d ${d.online?'':'off'}"></span><div class="nm"><b>${nm(d)}</b><small>${esc(d.user||'—')} · ${esc(d.warehouse||'')} ${esc(d.bay||'')} · v${esc(d.app_version||'?')}</small></div>
+    <div class="rt">${fmt(d.received)} received${d.pending>0?`<br><span style="color:var(--warn)">${d.pending} pending</span>`:''}<br>${d.online?'<span style="color:var(--ok)">live</span>':'last seen '+fmtAgo(d.secondsSinceSeen)}</div></div>`).join('')
+    :'<div class="note" style="padding:8px 0">No device has connected yet — use <b>Link device</b> and scan the QR from the app.</div>';
+  $('#devRows').innerHTML=devices.length?devices.map(d=>`<tr><td><b>${nm(d)}</b></td><td>${esc(d.user||'—')}</td><td>${esc(d.warehouse||'')} ${d.bay?'· '+esc(d.bay):''}</td><td class="mono">v${esc(d.app_version||'?')}</td><td class="mono sub2">${esc(d.ip||'')}</td><td class="r">${fmt(d.received)}</td><td class="r" style="color:${d.pending>0?'var(--warn)':'inherit'}">${d.pending>0?d.pending:'—'}</td><td class="r" style="color:${d.dupRejected?'var(--bad)':'inherit'}">${d.dupRejected||'—'}</td><td>${d.online?'<span class="tag new">live</span>':fmtAgo(d.secondsSinceSeen)}</td></tr>`).join('')
+    :'<tr><td colspan="9" class="empty">No device has connected yet.</td></tr>';
   const devs=[...new Set(scans.map(s=>s.device_name).filter(Boolean))], bays=[...new Set(scans.map(s=>s.bay).filter(Boolean))].sort();
   const keep=(sel,list,label)=>{const v=sel.value;sel.innerHTML=`<option value="">${label}</option>`+list.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')};
   keep($('#fDev'),devs,'All devices'); keep($('#fBay'),bays,'All bays');
 }
-function renderDups(){
-  $('#dupCount').textContent=dups.length?`${stats.duplicateAttempts||dups.length} total`:'';
-  $('#dupRows').innerHTML=dups.length?dups.map(d=>`<tr><td>${esc((d.at||d.received_at||'').slice(5,16).replace('T',' '))}</td><td><span class="mono"><b>${esc(d.pallet_no?d.pallet_no+'.':'')}${esc(d.lpn||'')}</b></span><br><span style="color:var(--dim)">${esc(d.device_name||'')} · ${esc(d.user||'')} · ${esc(d.bay||'')}</span></td><td>${d.kind==='cross-device'?`<span class="badge b-x">${esc(d.other_device||'other')}${d.other_bay?' @ '+esc(d.other_bay):''}</span>`:'<span class="badge b-dup">same device</span>'}</td></tr>`).join('')
-    :'<tr><td colspan="4" style="color:var(--faint)">None yet.</td></tr>';
+const statusOf=r=>r.is_duplicate||r.global_dup_of?'flag':r.stock_note?'stock':'new';
+function statusTag(r){return r.is_duplicate?'<span class="tag dup">DUP</span>':r.global_dup_of?`<span class="tag x">DUP · #${r.global_dup_of}</span>`:r.stock_note?'<span class="tag x">LPN STOCK</span>':'<span class="tag new">NEW</span>'}
+function renderFeed(){
+  $('#feed').innerHTML=scans.length?scans.slice(0,7).map(r=>`<li><time>${esc((r.received_at||'').slice(11,16))}</time><span class="mono"><b>${esc(combined(r))}</b></span><span class="w">${esc(r.bay||'')} · ${esc(r.device_name||'')}</span><span style="margin-left:auto">${statusTag(r)}</span></li>`).join(''):'<li class="note">Waiting for the first scan…</li>';
 }
-function renderSheets(){
-  $('#sheetCount').textContent=sheets.length?`${sheets.length} recent`:'';
-  $('#sheets').innerHTML=sheets.length?sheets.map(x=>{const n=x.rows.length,rev=x.rows.filter(r=>r.needsReview).length;
-    const img=x.thumb_path?`<a href="/api/v1/count-sheets/${x.id}/image" target="_blank"><img src="/api/v1/count-sheets/${x.id}/image?thumb=1" alt="count sheet"></a>`:`<div class="ph">on-device OCR</div>`;
-    return `<div class="sheet">${img}<div><b>${esc(x.device_name||'dashboard')}</b> <span class="m">· ${esc(x.user||'')} ${esc(x.warehouse||'')} · ${esc((x.received_at||'').slice(5,16).replace('T',' '))}</span><div class="m">${n} row${n===1?'':'s'} read${rev?` · <span style="color:var(--danger)">${rev} needed review</span>`:''} · ${x.engine==='device'?'read on the HHT':'read on server'}</div><div class="m">${x.applied_at?`<span style="color:var(--success)">Applied</span> ${esc(x.applied_at.slice(5,16).replace('T',' '))} · ${(x.applied||[]).length} bays`:'<span style="color:var(--accent)">Not applied</span> (reviewed later or discarded)'}</div></div></div>`}).join('')
-    :'<div class="hint" style="text-align:left">No count-sheet photos yet.</div>';
-}
-function fmtAgo(s){if(s<60)return s+'s ago';if(s<3600)return Math.round(s/60)+'m ago';return Math.round(s/3600)+'h ago'}
 function renderRows(){
-  const q=$('#q').value.trim().toLowerCase(), fd=$('#fDev').value, fb=$('#fBay').value;
-  const list=scans.filter(r=>(!fd||r.device_name===fd)&&(!fb||r.bay===fb)&&(!q||`${r.lpn} ${r.pallet_no} ${r.part_number} ${r.user} ${r.model_code}`.toLowerCase().includes(q)));
-  $('#recCount').textContent=`${list.length} record${list.length===1?'':'s'}`;
-  $('#rows').innerHTML=list.slice(0,1500).map(r=>{
-    let st=r.is_duplicate?'<span class="badge b-dup">DUP</span>':r.global_dup_of?`<span class="badge b-x">DUP · #${r.global_dup_of}</span>`:r.stock_note?'<span class="badge b-stock">LPN STOCK</span>':'<span class="badge b-new">NEW</span>';
-    const qty=r.quantity?`${r.quantity}${r.phys_qty?' / <b>'+esc(r.phys_qty)+'</b>':''}`:(r.phys_qty?'Alt '+esc(r.phys_qty):'—');
-    return `<tr><td class="mono" style="color:var(--faint)">${r.receipt}</td><td>${r.received_at.slice(5,19).replace('T',' ')}</td><td class="mono"><b>${esc(combined(r))}</b></td><td>${esc(r.part_number||'')}<br><span style="color:var(--dim)">${esc(r.model_code||'')}</span></td><td>${qty}</td><td><span class="badge b-seg">${esc(r.segment||'UNSPEC')}</span></td><td class="mono">${esc(r.bay||'')}</td><td>${esc(r.device_name||'')}<br><span style="color:var(--dim)">${esc(r.user||'')}</span></td><td>${st}${r.remarks?`<div style="color:var(--dim);font-size:11px;margin-top:3px">${esc(r.remarks)}</div>`:''}</td></tr>`}).join('');
+  const q=$('#q').value.trim().toLowerCase(), fd=$('#fDev').value, fb=$('#fBay').value, sf=ui.sf;
+  let list=scans.filter(r=>(!fd||r.device_name===fd)&&(!fb||r.bay===fb)&&(sf==='all'||statusOf(r)===sf)&&(!q||`${r.lpn} ${r.pallet_no} ${r.part_number} ${r.user} ${r.model_code} ${r.remarks||''}`.toLowerCase().includes(q)));
+  const k=ui.sort, dir=ui.dir, num=k==='receipt'||k==='quantity';
+  list=[...list].sort((a,b)=>{const x=a[k]??'',y=b[k]??'';return (num?(Number(x)||0)-(Number(y)||0):String(x).localeCompare(String(y),undefined,{numeric:true}))*dir});
+  $('#recCount').textContent=`${fmt(list.length)} record${list.length===1?'':'s'}${list.length>1500?' · showing first 1,500':''}`;
+  $('#rows').innerHTML=list.length?list.slice(0,1500).map(r=>{
+    const qty=r.quantity?`${esc(r.quantity)}${r.phys_qty?' / <b>'+esc(r.phys_qty)+'</b>':''}`:(r.phys_qty?'Alt '+esc(r.phys_qty):'—');
+    const pm=`${r.part_number||''}${r.model_code?' · '+r.model_code:''}`, du=`${r.device_name||''}${r.user?' · '+r.user:''}`;
+    return `<tr><td class="r mono sub2">${r.receipt}</td><td>${esc(r.received_at.slice(5,19).replace('T',' '))}</td><td class="mono" title="${esc(combined(r))}"><b>${esc(combined(r))}</b></td><td title="${esc(pm)}">${esc(r.part_number||'')}${r.model_code?` <span class="sub2">· ${esc(r.model_code)}</span>`:''}</td><td class="r">${qty}</td><td><span class="tag sg">${esc(r.segment||'UNSPEC')}</span></td><td class="mono">${esc(r.bay||'')}</td><td title="${esc(du)}">${esc(r.device_name||'')}${r.user?` <span class="sub2">· ${esc(r.user)}</span>`:''}</td><td>${statusTag(r)}</td><td class="sub2" title="${esc(r.remarks||'')}" style="max-width:180px">${esc(r.remarks||'')}</td></tr>`}).join('')
+    :`<tr><td colspan="10" class="empty">${scans.length?'No records match the search / filters.':'No scans received yet.'}</td></tr>`;
+  $$('th[data-s]').forEach(th=>{const a=th.querySelector('.ar');if(a)a.remove(); if(th.dataset.s===ui.sort)th.insertAdjacentHTML('beforeend',`<span class="ar">${ui.dir>0?'▲':'▼'}</span>`)});
+  $$('[data-sf]').forEach(c=>c.classList.toggle('on',c.dataset.sf===ui.sf));
 }
 ['#q','#fDev','#fBay'].forEach(s=>$(s).addEventListener('input',renderRows));
-
+$$('[data-sf]').forEach(c=>c.onclick=()=>{ui.sf=c.dataset.sf;saveUi();renderRows()});
+$$('th[data-s]').forEach(th=>{th.title='Click to sort';th.onclick=()=>{if(ui.sort===th.dataset.s)ui.dir=-ui.dir;else{ui.sort=th.dataset.s;ui.dir=1}saveUi();renderRows()}});
+function renderDups(){
+  $('#dupRows').innerHTML=dups.length?dups.map(d=>`<tr><td>${dt(d.at||d.received_at)}</td><td class="mono"><b>${esc(d.pallet_no?d.pallet_no+'.':'')}${esc(d.lpn||'')}</b></td><td>${esc(d.device_name||'')}</td><td>${esc(d.user||'')}</td><td class="mono">${esc(d.bay||'')}</td><td>${d.kind==='cross-device'?`<span class="tag x">${esc(d.other_device||'other device')}${d.other_bay?' @ '+esc(d.other_bay):''}</span>`:'<span class="tag dup">same device</span>'}</td></tr>`).join('')
+    :'<tr><td colspan="6" class="empty">No duplicates refused yet.</td></tr>';
+}
+function renderSheets(){
+  $('#nSheet').textContent=sheets.length||'';
+  $('#sheets').innerHTML=sheets.length?sheets.map(x=>{const n=x.rows.length,rev=x.rows.filter(r=>r.needsReview).length;
+    const img=x.thumb_path?`<a href="/api/v1/count-sheets/${x.id}/image" target="_blank" title="Open the photo"><img class="thumb" src="/api/v1/count-sheets/${x.id}/image?thumb=1" alt=""></a>`:`<div class="thumb ph">no photo</div>`;
+    return `<tr><td>${img}</td><td><b>${esc(x.device_name||'dashboard')}</b></td><td>${esc(x.user||'—')}</td><td>${dt(x.received_at)}</td><td class="r">${n}</td><td>${x.engine==='device'?'on the HHT':'data center'}</td><td style="color:${rev?'var(--bad)':'inherit'}">${rev?rev+' row'+(rev===1?'':'s'):'—'}</td><td>${x.applied_at?`<span class="tag new">Applied</span> <span class="sub2">${dt(x.applied_at)} · ${(x.applied||[]).length} bays</span>`:'<span class="tag x">Not applied</span>'}</td></tr>`}).join('')
+    :'<tr><td colspan="8" class="empty">No count-sheet photos yet — HHT: Reports → Bay progress → Photo count sheet, or here: Edit targets → From photo.</td></tr>';
+}
+function renderStakes(){
+  const l=(stakes&&stakes.stocktakes)||[];
+  $('#stList').innerHTML=l.length?l.map(x=>`<tr><td class="r sub2">${x.id}</td><td><b>${esc(x.name)}</b>${x.ended_at?'':' <span class="tag new">current</span>'}</td><td>${esc(x.started_at.slice(0,16).replace('T',' '))}</td><td>${x.ended_at?esc(x.ended_at.slice(0,16).replace('T',' ')):'—'}</td><td><a class="btn ghost" style="padding:3px 8px" href="/api/v1/export.csv?stocktake_id=${x.id}">⬇ CSV</a></td></tr>`).join(''):'<tr><td colspan="5" class="empty">—</td></tr>';
+}
 $('#btnNewSt').onclick=async()=>{
   const pin=$('#pin').value; if(!pin)return toast('Enter the admin PIN',true);
   if(!confirm('Start a NEW stock take? The current one is archived (kept, not deleted).'))return;
@@ -327,10 +426,13 @@ $('#btnNewSt').onclick=async()=>{
   if(!r.ok)return toast((await r.json()).detail||'Failed',true);
   toast('New stock take started'); $('#stNew').value=''; loadAll();
 };
+const closeLink=()=>$('#linkModal').classList.remove('on');
+$$('[data-act=link]').forEach(b=>b.onclick=()=>$('#linkModal').classList.add('on')); $('#linkClose').onclick=closeLink;
+$('#linkModal').addEventListener('click',e=>{if(e.target.id==='linkModal')closeLink()});
 // ---- Bay targets editor (table + CSV upload + template)
 const tgt={rows:[]};
 function tgtRender(){
-  $('#tgtRows').innerHTML=tgt.rows.map((r,i)=>`<tr class="${r.review?'review':''}" title="${r.review?'OCR was not sure about this row — check against the sheet':''}"><td><input type="text" data-i="${i}" data-k="bay" value="${esc(r.bay||'')}" placeholder="A01" style="text-transform:uppercase">${r.raw?`<span class="raw">read: ${esc(r.raw)}</span>`:''}</td><td><input type="number" min="0" data-i="${i}" data-k="target" value="${r.target??''}" placeholder="e.g. 120"></td><td><button class="del" data-i="${i}" title="Remove">✕</button></td></tr>`).join('')
+  $('#tgtRows').innerHTML=tgt.rows.map((r,i)=>`<tr class="${r.review?'review':''}" title="${r.review?'OCR was not sure about this row — check against the sheet':''}"><td><input class="in" type="text" data-i="${i}" data-k="bay" value="${esc(r.bay||'')}" placeholder="A01" style="text-transform:uppercase">${r.raw?`<span class="raw">read: ${esc(r.raw)}</span>`:''}</td><td><input class="in" type="number" min="0" data-i="${i}" data-k="target" value="${r.target??''}" placeholder="e.g. 120"></td><td><button class="del" data-i="${i}" title="Remove">✕</button></td></tr>`).join('')
     || '<tr><td colspan="3" class="note">No bays yet — add one or upload a CSV.</td></tr>';
   $('#tgtInfo').textContent=tgt.rows.length?`${tgt.rows.length} bay${tgt.rows.length===1?'':'s'} · total target ${tgt.rows.reduce((a,r)=>a+(Number(r.target)||0),0)} pallets`:'Edit the table directly, or upload a CSV to fill it.';
 }
@@ -363,7 +465,7 @@ const drop=$('#tgtDrop');
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)tgtLoadFile(f)});
 let serverOcr=true;
-fetch('/api/v1/ping').then(r=>r.json()).then(j=>{serverOcr=j.ocr!==false;if(!serverOcr){$('#tgtPhotoNote').innerHTML='<span style="color:var(--accent)">OCR reader not installed on this server</span> (no "ocr" folder next to the exe — run make_ocr_pack.bat). HHT photos are read on the device instead.';}}).catch(()=>{});
+fetch('/api/v1/ping').then(r=>r.json()).then(j=>{serverOcr=j.ocr!==false;if(!serverOcr){$('#tgtPhotoNote').innerHTML='<span style="color:var(--warn)">OCR reader not installed on this server</span> (no "ocr" folder next to the exe — run make_ocr_pack.bat). HHT photos are read on the device instead.';}}).catch(()=>{});
 async function tgtLoadPhoto(file){
   const zone=$('#tgtPhoto'), note=$('#tgtPhotoNote'), old=note.innerHTML;
   zone.classList.add('busy'); note.textContent='Reading the sheet… (a few seconds)';
@@ -395,12 +497,12 @@ $('#tgtTemplate').onclick=()=>{
 async function openTargets(){
   const cur=await (await fetch('/api/v1/bay-targets')).json();
   tgt.rows=Object.entries(cur.targets).map(([bay,target])=>({bay,target})).sort((a,b)=>a.bay.localeCompare(b.bay)); tgt.sheetId=null;
-  $('#tgtPin').value=$('#pin').value||''; tgtRender(); $('#tgtModal').classList.add('open');
+  $('#tgtPin').value=$('#pin').value||''; tgtRender(); $('#tgtModal').classList.add('on');
 }
-const closeTargets=()=>$('#tgtModal').classList.remove('open');
-$('#btnTargets').onclick=openTargets; $('#tgtClose').onclick=closeTargets; $('#tgtCancel').onclick=closeTargets;
+const closeTargets=()=>$('#tgtModal').classList.remove('on');
+document.querySelectorAll('[data-act=targets]').forEach(b=>b.onclick=openTargets); $('#tgtClose').onclick=closeTargets; $('#tgtCancel').onclick=closeTargets;
 $('#tgtModal').addEventListener('click',e=>{if(e.target.id==='tgtModal')closeTargets()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTargets()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeTargets();closeLink();}});
 $('#tgtSave').onclick=async()=>{
   const pin=$('#tgtPin').value; if(!pin)return toast('Enter the admin PIN',true);
   const unresolved=tgt.rows.filter(r=>r.review).length; if(unresolved)return toast(`${unresolved} row${unresolved===1?'':'s'} from the photo still need${unresolved===1?'s':''} a check (red) — edit or remove them first`,true);
@@ -415,10 +517,11 @@ $('#tgtSave').onclick=async()=>{
   closeTargets(); toast(`Targets saved (${Object.values(targets).filter(v=>v!==null).length} bays) — devices update within 15 s`); loadAll();
 };
 
+
 function connectSSE(){
-  const es=new EventSource('/api/v1/events');
-  es.onopen=()=>{$('#liveDot').className='dot on';$('#liveTxt').textContent='live'};
-  es.onerror=()=>{$('#liveDot').className='dot off';$('#liveTxt').textContent='reconnecting…'};
+  const es=new EventSource('/api/v1/events'), pill=$('#livePill');
+  es.onopen=()=>{pill.className='pill live';$('#liveTxt').textContent='Live'};
+  es.onerror=()=>{pill.className='pill down';$('#liveTxt').textContent='Reconnecting…'};
   let t=null;
   es.onmessage=e=>{const m=JSON.parse(e.data);
     if(m.event==='scans')toast(`${m.data.count} scan${m.data.count>1?'s':''} from ${m.data.deviceName||'device'}`);
@@ -426,32 +529,7 @@ function connectSSE(){
     if(m.event==='dups')toast(`${m.data.count} duplicate${m.data.count>1?'s':''} refused on ${m.data.deviceName||'device'}`,true);
     if(m.event!=='hello'){clearTimeout(t);t=setTimeout(loadAll,250)}};
 }
-// ---- Layout: collapsible cards + side panel + "records only" focus mode (remembered per browser)
-const LS='aisst.layout';
-let layout={}; try{layout=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
-const saveLayout=()=>{try{localStorage.setItem(LS,JSON.stringify(layout))}catch(e){}};
-function applyLayout(){
-  document.querySelectorAll('.card[data-card]').forEach(c=>c.classList.toggle('collapsed',!!layout['c_'+c.dataset.card]));
-  $('#main').classList.toggle('nosb',!!layout.noSide);
-  document.body.classList.toggle('focus',!!layout.focus);
-  $('#btnSide').classList.toggle('on',!layout.noSide);
-  $('#btnFocus').classList.toggle('on',!!layout.focus);
-}
-document.querySelectorAll('.card[data-card] h2 .tog').forEach(t=>t.addEventListener('click',()=>{
-  const k='c_'+t.closest('.card').dataset.card; layout[k]=!layout[k]; if(layout.focus&&k!=='c_records'){} saveLayout(); applyLayout();
-}));
-$('#btnSide').onclick=()=>{layout.noSide=!layout.noSide; saveLayout(); applyLayout()};
-$('#btnFocus').onclick=()=>{
-  layout.focus=!layout.focus;
-  if(layout.focus){layout._prev={...layout}; layout.noSide=true; layout.c_totals=true; layout.c_bays=true; layout.c_records=false;}
-  else{const p=layout._prev||{}; layout.noSide=!!p.noSide; layout.c_totals=!!p.c_totals; layout.c_bays=!!p.c_bays;}
-  saveLayout(); applyLayout();
-};
-document.addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA')return;
-  if(e.key==='f'||e.key==='F')$('#btnFocus').click(); if(e.key==='s'||e.key==='S')$('#btnSide').click(); });
-applyLayout();
-
-loadInfo(); loadAll(); connectSSE(); setInterval(loadAll,20000);
+applyShell(); go(ui.page); loadInfo(); loadAll(); connectSSE(); setInterval(loadAll,20000);
 </script>
 </body>
 </html>
